@@ -76,7 +76,21 @@ const worlds=[{name:'Neon City',top:'#123e65',bottom:'#071326',line:'#2a6e99'},{
 function resize(){let r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);player.y=h-55;draw()}
 window.addEventListener('resize',resize);
 function laneX(i){return w*(i+.5)/3}
-function round(x,y,ww,hh,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
+function round(x,y,ww,hh,r,c){
+  ctx.fillStyle=c;
+  ctx.beginPath();
+  if(typeof ctx.roundRect==="function"){
+    ctx.roundRect(x,y,ww,hh,r);
+  }else{
+    r=Math.min(r,ww/2,hh/2);
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+ww,y,x+ww,y+hh,r);
+    ctx.arcTo(x+ww,y+hh,x,y+hh,r);
+    ctx.arcTo(x,y+hh,x,y,r);
+    ctx.arcTo(x,y,x+ww,y,r);
+  }
+  ctx.fill();
+ }
 function draw(){if(!w||!h)return;let world=worlds[worldIndex];ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,world.top);g.addColorStop(1,world.bottom);ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
  for(let i=0;i<24;i++){let x=(i*73+(score*2)%w)%w,y=(i*47+(score*5)%h)%h;ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(x,y,2,2)}
  ctx.strokeStyle=world.line;ctx.lineWidth=2;ctx.setLineDash([17,17]);for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(w*i/3,0);ctx.lineTo(w*i/3,h);ctx.stroke()}ctx.setLineDash([]);
