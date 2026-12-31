@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071326">
+<meta name="description" content="Coin Rush ZA - collect coins, dodge obstacles and beat your best score.">
+<link rel="manifest" href="manifest.json">
+<title>Coin Rush ZA</title>
+<style>
+:root{--bg:#071326;--panel:#0e203a;--blue:#25a8ff;--gold:#ffd34e;--white:#f4f8ff}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
+body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#12345b 0%,#071326 58%)}
+.game{width:min(100vw,520px);height:100dvh;max-height:900px;display:flex;flex-direction:column;padding:12px;gap:10px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-weight:1000;letter-spacing:1px;font-size:clamp(19px,5vw,26px)}.brand span{color:var(--blue)}
+.pill{background:#102743;border:1px solid #24466a;border-radius:14px;padding:7px 11px;font-size:12px;color:#b9d8f5}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#0d2038;border:1px solid #1d3e60;border-radius:13px;padding:8px;text-align:center}
+.stat small{display:block;color:#91b3d4;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:19px}
+.stage{position:relative;flex:1;min-height:240px;border:1px solid #24618d;border-radius:20px;overflow:hidden;background:linear-gradient(#0c2b4b,#081a30 65%,#071326);box-shadow:0 12px 35px #0008}
+canvas{width:100%;height:100%;display:block}
+.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;background:#041020bd}
+.overlay.hidden{display:none}.modal{max-width:310px}.modal h1{font-size:32px;margin:0 0 8px;line-height:1.05}.modal p{color:#b8d0e8;line-height:1.45;font-size:14px}
+button{border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-size:15px;color:#041326;background:linear-gradient(135deg,#54c3ff,#1689f4);box-shadow:0 5px 0 #07528f;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 3px 0 #07528f}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.controls button{font-size:23px;padding:13px 10px;touch-action:none}
+.hint{text-align:center;color:#8eacc9;font-size:11px;padding-bottom:2px}
+#pause{background:#183653;color:white;box-shadow:0 5px 0 #0b2238}
+@media(min-height:760px){.game{padding:16px;gap:12px}.controls button{padding:17px}}
+</style>
+</head>
+<body>
+<main class="game">
+<header><div class="brand">COIN RUSH <span>ZA</span></div><div class="pill">ARCADE • V1.0</div></header>
+<section class="stats">
+ <div class="stat"><small>Score</small><b id="score">0</b></div>
+ <div class="stat"><small>Coins</small><b id="coins">0</b></div>
+ <div class="stat"><small>Best</small><b id="best">0</b></div>
+</section>
+<section class="stage" id="stage">
+ <canvas id="gameCanvas"></canvas>
+ <div class="overlay" id="overlay"><div class="modal"><h1>COIN RUSH<br><span style="color:#38b6ff">ZA</span></h1><p>Collect gold coins. Dodge the red blocks. How long can you survive?</p><button id="start">PLAY NOW</button></div></div>
+</section>
+<section class="controls">
+ <button id="left" aria-label="Move left">◀</button>
+ <button id="pause">Ⅱ</button>
+ <button id="right" aria-label="Move right">▶</button>
+</section>
+<div class="hint">Use ◀ ▶ or swipe to move • Avoid red blocks • Collect gold coins</div>
+</main>
+<script>
+(()=>{
+const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id);
+let w=0,h=0,raf=0,running=false,paused=false,last=0,score=0,coins=0,speed=230,spawn=0,coinSpawn=0;
+let player={lane:1,y:0},obstacles=[],tokens=[];
+let best=Number(localStorage.getItem('crza_best')||0);
+$('best').textContent=best;
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);player.y=h-65}
+window.addEventListener('resize',resize);resize();
+const laneX=i=>w*(i+0.5)/3;
+function reset(){score=0;coins=0;speed=230;spawn=0;coinSpawn=.5;obstacles=[];tokens=[];player.lane=1;updateStats()}
+function updateStats(){$('score').textContent=Math.floor(score);$('coins').textContent=coins;$('best').textContent=best}
+function drawRoad(){
+ ctx.clearRect(0,0,w,h);
+ let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0d3153');grad.addColorStop(1,'#071326');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#24527a';ctx.lineWidth=2;ctx.setLineDash([18,18]);
+ for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(w*i/3,0);ctx.lineTo(w*i/3,h);ctx.stroke()}ctx.setLineDash([]);
+ for(let i=0;i<22;i++){let y=(i*53+(score*2)%53)%h;ctx.fillStyle='#2b5d83';ctx.fillRect((i*79)%w,y,2,2)}
+}
+function rounded(x,y,ww,hh,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
+function draw(){
+ drawRoad();
+ // collectible coins
+ for(const c of tokens){ctx.beginPath();ctx.arc(laneX(c.lane),c.y,10,0,Math.PI*2);ctx.fillStyle='#ffd34e';ctx.fill();ctx.strokeStyle='#fff0a6';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#9b6400';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('$',laneX(c.lane),c.y+4)}
+ // obstacles
+ for(const o of obstacles){const x=laneX(o.lane)-19;rounded(x,o.y,38,38,8,'#ff5364');rounded(x+7,o.y+7,24,7,4,'#ff9aa5')}
+ // player
+ const x=laneX(player.lane);ctx.shadowColor='#25a8ff';ctx.shadowBlur=18;rounded(x-17,player.y-20,34,40,10,'#29adff');ctx.shadowBlur=0;rounded(x-8,player.y-13,16,9,4,'#dff6ff');
+}
+function endGame(){running=false;cancelAnimationFrame(raf);if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('crza_best',best)}updateStats();$('overlay').classList.remove('hidden');$('overlay').innerHTML=`<div class="modal"><h1>GAME OVER</h1><p>Your score: <b>${Math.floor(score)}</b><br>Coins collected: <b>${coins}</b><br>Best score: <b>${best}</b></p><button id="again">PLAY AGAIN</button></div>`;$('again').onclick=startGame}
+function frame(t){if(!running||paused)return;let dt=Math.min((t-last)/1000,.04);last=t;score+=dt*10;speed=230+Math.min(score*1.5,250);spawn-=dt;coinSpawn-=dt;
+ if(spawn<=0){obstacles.push({lane:Math.floor(Math.random()*3),y:-45});spawn=Math.max(.48,1.05-score/500)}
+ if(coinSpawn<=0){tokens.push({lane:Math.floor(Math.random()*3),y:-20});coinSpawn=.7+Math.random()*.6}
+ for(const o of obstacles)o.y+=speed*dt;for(const c of tokens)c.y+=speed*.82*dt;
+ obstacles=obstacles.filter(o=>o.y<h+50);tokens=tokens.filter(c=>c.y<h+30);
+ const px=laneX(player.lane),py=player.y;
+ for(const o of obstacles){if(o.lane===player.lane&&o.y+34>py-18&&o.y<py+18){endGame();return}}
+ for(let i=tokens.length-1;i>=0;i--){const c=tokens[i];if(c.lane===player.lane&&Math.abs(c.y-py)<27){coins++;tokens.splice(i,1)}}
+ updateStats();draw();raf=requestAnimationFrame(frame)}
+function startGame(){reset();$('overlay').classList.add('hidden');running=true;paused=false;$('pause').textContent='Ⅱ';last=performance.now();draw();raf=requestAnimationFrame(frame)}
+function move(d){if(running&&!paused)player.lane=Math.max(0,Math.min(2,player.lane+d))}
+$('start').onclick=startGame;$('left').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});$('right').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+$('pause').onclick=()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';if(!paused){last=performance.now();raf=requestAnimationFrame(frame)}};
+let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>25)move(dx>0?1:-1)},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key===' '&&running)$('pause').click()});
+draw();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+})();
+</script>
+</body>
+</html>
