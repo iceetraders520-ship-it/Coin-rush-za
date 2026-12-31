@@ -1,104 +1,128 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#071326">
-<meta name="description" content="Coin Rush ZA - collect coins, dodge obstacles and beat your best score.">
-<link rel="manifest" href="manifest.json">
-<title>Coin Rush ZA</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#071326"><meta name="description" content="Coin Rush ZA V2 - collect coins, power up and beat your best score.">
+<link rel="manifest" href="manifest.json"><title>Coin Rush ZA V2</title>
 <style>
-:root{--bg:#071326;--panel:#0e203a;--blue:#25a8ff;--gold:#ffd34e;--white:#f4f8ff}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:none}
-body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at top,#12345b 0%,#071326 58%)}
-.game{width:min(100vw,520px);height:100dvh;max-height:900px;display:flex;flex-direction:column;padding:12px;gap:10px}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.brand{font-weight:1000;letter-spacing:1px;font-size:clamp(19px,5vw,26px)}.brand span{color:var(--blue)}
-.pill{background:#102743;border:1px solid #24466a;border-radius:14px;padding:7px 11px;font-size:12px;color:#b9d8f5}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.stat{background:#0d2038;border:1px solid #1d3e60;border-radius:13px;padding:8px;text-align:center}
-.stat small{display:block;color:#91b3d4;font-size:10px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:19px}
-.stage{position:relative;flex:1;min-height:240px;border:1px solid #24618d;border-radius:20px;overflow:hidden;background:linear-gradient(#0c2b4b,#081a30 65%,#071326);box-shadow:0 12px 35px #0008}
-canvas{width:100%;height:100%;display:block}
-.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:22px;background:#041020bd}
-.overlay.hidden{display:none}.modal{max-width:310px}.modal h1{font-size:32px;margin:0 0 8px;line-height:1.05}.modal p{color:#b8d0e8;line-height:1.45;font-size:14px}
-button{border:0;border-radius:14px;padding:13px 18px;font-weight:900;font-size:15px;color:#041326;background:linear-gradient(135deg,#54c3ff,#1689f4);box-shadow:0 5px 0 #07528f;cursor:pointer}
-button:active{transform:translateY(2px);box-shadow:0 3px 0 #07528f}
-.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-.controls button{font-size:23px;padding:13px 10px;touch-action:none}
-.hint{text-align:center;color:#8eacc9;font-size:11px;padding-bottom:2px}
-#pause{background:#183653;color:white;box-shadow:0 5px 0 #0b2238}
-@media(min-height:760px){.game{padding:16px;gap:12px}.controls button{padding:17px}}
-</style>
-</head>
-<body>
-<main class="game">
-<header><div class="brand">COIN RUSH <span>ZA</span></div><div class="pill">ARCADE • V1.0</div></header>
-<section class="stats">
- <div class="stat"><small>Score</small><b id="score">0</b></div>
- <div class="stat"><small>Coins</small><b id="coins">0</b></div>
- <div class="stat"><small>Best</small><b id="best">0</b></div>
+:root{--bg:#071326;--panel:#102541;--line:#245078;--blue:#29aaff;--gold:#ffd34e;--white:#f4f8ff;--muted:#9db8d4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--white);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;touch-action:pan-y}
+body{display:flex;justify-content:center;background:radial-gradient(ellipse at top,#153c64,#071326 65%)}
+.app{width:min(100vw,560px);height:100dvh;max-height:980px;display:flex;flex-direction:column;padding:11px;gap:9px}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}.brand{font-weight:1000;letter-spacing:1px;font-size:clamp(18px,5vw,25px)}.brand span{color:var(--blue)}
+.wallet{background:#173451;border:1px solid #315b7e;padding:7px 11px;border-radius:14px;font-weight:900;color:var(--gold);white-space:nowrap}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.tab{padding:9px 5px;font-size:12px;background:#102641;color:#b9d3eb;box-shadow:none;border:1px solid #24496c}.tab.active{background:#167bc1;color:white;border-color:#4abaff;box-shadow:0 3px 0 #07528f}
+.panel{display:none;min-height:0;flex:1;overflow:auto;background:#0c2038;border:1px solid #1e4264;border-radius:18px;padding:12px}.panel.active{display:flex;flex-direction:column;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.stat{background:#102945;border:1px solid #23496b;border-radius:12px;padding:7px;text-align:center}.stat small{display:block;color:var(--muted);font-size:9px;text-transform:uppercase;letter-spacing:1px}.stat b{font-size:18px}
+.stage{position:relative;flex:1;min-height:235px;border:1px solid #24618d;border-radius:18px;overflow:hidden;background:#081b30}
+canvas{width:100%;height:100%;display:block}.overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;background:#041020c9}.overlay.hidden{display:none}.modal{max-width:310px}.modal h1{font-size:31px;margin:0 0 8px;line-height:1.05}.modal p{color:#bad1e7;font-size:13px;line-height:1.45}
+button{border:0;border-radius:12px;padding:11px 14px;font-weight:900;font-size:14px;color:#041326;background:linear-gradient(135deg,#5bcaff,#1689f4);box-shadow:0 4px 0 #07528f;cursor:pointer}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #07528f}button.secondary{background:#193957;color:#e8f4ff;box-shadow:0 4px 0 #0b2238;border:1px solid #315879}button.gold{background:linear-gradient(135deg,#ffe68a,#f3ae20);box-shadow:0 4px 0 #996400;color:#342000}button:disabled{opacity:.45;filter:grayscale(1)}
+.controls{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}.controls button{font-size:22px;padding:12px;touch-action:none}.hint{text-align:center;color:#8eacc9;font-size:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#102945;border:1px solid #23496b;border-radius:13px;padding:10px}.row .desc{font-size:12px;color:#a9c4dd}.row strong{display:block}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.item{background:#102945;border:1px solid #23496b;border-radius:13px;padding:11px;display:flex;flex-direction:column;gap:7px}.item .emoji{font-size:28px}.item small{color:#9db8d4}.item button{width:100%;font-size:12px;padding:9px}
+.notice{font-size:11px;line-height:1.4;color:#a9c4dd;background:#0b1b30;border:1px solid #1c3a58;border-radius:11px;padding:10px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#eaf6ff;color:#071326;padding:10px 15px;border-radius:20px;font-size:12px;font-weight:800;display:none;z-index:5;max-width:90%;text-align:center}
+@media(min-height:760px){.app{padding:15px;gap:11px}.panel{padding:14px}.controls button{padding:15px}}
+</style></head>
+<body><main class="app">
+<header><div class="brand">COIN RUSH <span>ZA</span> <small style="font-size:10px;color:#9db8d4">V2</small></div><div class="wallet">🪙 <span id="wallet">0</span></div></header>
+<nav class="tabs"><button class="tab active" data-tab="play">🎮 PLAY</button><button class="tab" data-tab="shop">🛍️ SHOP</button><button class="tab" data-tab="rewards">🎁 REWARDS</button></nav>
+
+<section class="panel active" id="play">
+ <div class="stats"><div class="stat"><small>Score</small><b id="score">0</b></div><div class="stat"><small>Run coins</small><b id="runCoins">0</b></div><div class="stat"><small>Best</small><b id="best">0</b></div></div>
+ <div class="stage"><canvas id="gameCanvas"></canvas><div class="overlay" id="overlay"><div class="modal"><h1>COIN RUSH<br><span style="color:#38b6ff">ZA</span></h1><p>Collect gold. Dodge red blocks. Use power-ups and beat your best score!</p><button id="start">PLAY NOW</button></div></div></div>
+ <div class="controls"><button id="left" aria-label="Move left">◀</button><button class="secondary" id="pause">Ⅱ</button><button id="right" aria-label="Move right">▶</button></div>
+ <div class="hint">Swipe or tap ◀ ▶ • Avoid red blocks • Collect coins and power-ups</div>
+ <div class="row"><div><strong>Equipped skin</strong><div class="desc" id="equippedName">Blue Runner</div></div><div><strong id="powerStatus">No power-up</strong><div class="desc">Collect glowing items</div></div></div>
 </section>
-<section class="stage" id="stage">
- <canvas id="gameCanvas"></canvas>
- <div class="overlay" id="overlay"><div class="modal"><h1>COIN RUSH<br><span style="color:#38b6ff">ZA</span></h1><p>Collect gold coins. Dodge the red blocks. How long can you survive?</p><button id="start">PLAY NOW</button></div></div>
+
+<section class="panel" id="shop">
+ <div><h2 style="margin:0 0 4px">Runner Shop</h2><small style="color:#9db8d4">Spend game coins on cosmetic skins. No cash value.</small></div>
+ <div class="grid" id="skinGrid"></div>
+ <h3 style="margin:4px 0">Power-ups</h3>
+ <div class="grid" id="powerGrid"></div>
+ <div class="notice">Premium purchases are not enabled in this starter build. We'll connect a secure payment provider only after the game is tested and a merchant account is ready.</div>
 </section>
-<section class="controls">
- <button id="left" aria-label="Move left">◀</button>
- <button id="pause">Ⅱ</button>
- <button id="right" aria-label="Move right">▶</button>
+
+<section class="panel" id="rewards">
+ <h2 style="margin:0">Daily Rewards</h2>
+ <div class="row"><div><strong>Daily login bonus</strong><div class="desc">Claim once every day you visit.</div></div><button class="gold" id="dailyBtn">CLAIM 50</button></div>
+ <div class="row"><div><strong>Rewarded video bonus</strong><div class="desc">Watch an optional ad for bonus coins.</div></div><button id="adBtn" class="secondary">COMING SOON</button></div>
+ <div class="notice"><b>About ads:</b> This build does not show advertisements yet. The rewarded-ad button stays disabled until an ad network account and its approved SDK are connected. We won't pretend an ad played or award ad coins without a completed ad.</div>
+ <div class="notice"><b>About real-money rewards:</b> Coins are in-game points only. They cannot be withdrawn, transferred or exchanged for cash.</div>
+ <div class="row"><div><strong>Personal best</strong><div class="desc">Your highest score on this device.</div></div><strong id="bestLarge">0</strong></div>
+ <button class="secondary" id="resetBtn">RESET LOCAL GAME DATA</button>
 </section>
-<div class="hint">Use ◀ ▶ or swipe to move • Avoid red blocks • Collect gold coins</div>
+<div class="toast" id="toast"></div>
 </main>
 <script>
 (()=>{
-const canvas=document.getElementById('gameCanvas'),ctx=canvas.getContext('2d');
-const $=id=>document.getElementById(id);
-let w=0,h=0,raf=0,running=false,paused=false,last=0,score=0,coins=0,speed=230,spawn=0,coinSpawn=0;
-let player={lane:1,y:0},obstacles=[],tokens=[];
-let best=Number(localStorage.getItem('crza_best')||0);
-$('best').textContent=best;
-function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);player.y=h-65}
-window.addEventListener('resize',resize);resize();
-const laneX=i=>w*(i+0.5)/3;
-function reset(){score=0;coins=0;speed=230;spawn=0;coinSpawn=.5;obstacles=[];tokens=[];player.lane=1;updateStats()}
-function updateStats(){$('score').textContent=Math.floor(score);$('coins').textContent=coins;$('best').textContent=best}
-function drawRoad(){
- ctx.clearRect(0,0,w,h);
- let grad=ctx.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#0d3153');grad.addColorStop(1,'#071326');ctx.fillStyle=grad;ctx.fillRect(0,0,w,h);
- ctx.strokeStyle='#24527a';ctx.lineWidth=2;ctx.setLineDash([18,18]);
- for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(w*i/3,0);ctx.lineTo(w*i/3,h);ctx.stroke()}ctx.setLineDash([]);
- for(let i=0;i<22;i++){let y=(i*53+(score*2)%53)%h;ctx.fillStyle='#2b5d83';ctx.fillRect((i*79)%w,y,2,2)}
+const $=id=>document.getElementById(id),canvas=$('gameCanvas'),ctx=canvas.getContext('2d');
+const defaults={coins:0,best:0,skin:'blue',owned:['blue'],daily:'',powerups:{magnet:0,shield:0,boost:0}};
+let data;try{data={...defaults,...JSON.parse(localStorage.getItem('crza_v2')||'{}')};}catch(e){data={...defaults}}
+data.owned=Array.isArray(data.owned)?data.owned:['blue'];data.powerups={...defaults.powerups,...(data.powerups||{})};
+function save(){localStorage.setItem('crza_v2',JSON.stringify(data));updateUI()}
+function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>t.style.display='none',2200)}
+const skins=[{id:'blue',name:'Blue Runner',emoji:'🔷',cost:0,color:'#29aaff'},{id:'gold',name:'Golden Hero',emoji:'🟡',cost:250,color:'#ffd34e'},{id:'purple',name:'Neon Ninja',emoji:'🟣',cost:400,color:'#b879ff'},{id:'green',name:'Emerald Dash',emoji:'🟢',cost:600,color:'#51e6a2'}];
+const powers=[{id:'magnet',name:'Coin Magnet',emoji:'🧲',cost:100,desc:'Pull nearby coins for your next run.'},{id:'shield',name:'Shield',emoji:'🛡️',cost:150,desc:'Survive one obstacle hit.'},{id:'boost',name:'Score Boost',emoji:'⚡',cost:125,desc:'Earn score faster for one run.'}];
+let w=0,h=0,raf=0,running=false,paused=false,last=0,score=0,runCoins=0,speed=230,spawn=0,coinSpawn=0,powerTime=0,shieldActive=false,magnetActive=false,boostActive=false;
+let player={lane:1,y:0},obstacles=[],tokens=[],drops=[];
+function updateUI(){
+ $('wallet').textContent=data.coins;$('best').textContent=data.best;$('bestLarge').textContent=data.best;$('equippedName').textContent=skins.find(s=>s.id===data.skin)?.name||'Blue Runner';
+ $('dailyBtn').disabled=data.daily===new Date().toISOString().slice(0,10);$('dailyBtn').textContent=$('dailyBtn').disabled?'CLAIMED':'CLAIM 50';
+ $('skinGrid').innerHTML=skins.map(s=>{let own=data.owned.includes(s.id),eq=data.skin===s.id;return `<div class="item"><div class="emoji">${s.emoji}</div><strong>${s.name}</strong><small>${eq?'Currently equipped':own?'Owned':'🪙 '+s.cost+' coins'}</small><button ${eq?'disabled':''} data-skin="${s.id}" class="${own?'secondary':'gold'}">${eq?'EQUIPPED':own?'EQUIP':'UNLOCK'}</button></div>`}).join('');
+ $('powerGrid').innerHTML=powers.map(p=>`<div class="item"><div class="emoji">${p.emoji}</div><strong>${p.name}</strong><small>${p.desc}<br>Owned: ${data.powerups[p.id]||0}</small><button class="gold" data-power="${p.id}">BUY · ${p.cost}</button></div>`).join('');
+ $('powerStatus').textContent=`🧲 ${data.powerups.magnet} · 🛡️ ${data.powerups.shield} · ⚡ ${data.powerups.boost}`;
 }
-function rounded(x,y,ww,hh,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
+function resize(){const r=canvas.getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);w=r.width;h=r.height;canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);player.y=h-58;draw()}
+window.addEventListener('resize',resize);
+function laneX(i){return w*(i+.5)/3}
+function round(x,y,ww,hh,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,ww,hh,r);ctx.fill()}
 function draw(){
- drawRoad();
- // collectible coins
- for(const c of tokens){ctx.beginPath();ctx.arc(laneX(c.lane),c.y,10,0,Math.PI*2);ctx.fillStyle='#ffd34e';ctx.fill();ctx.strokeStyle='#fff0a6';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#9b6400';ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillText('$',laneX(c.lane),c.y+4)}
- // obstacles
- for(const o of obstacles){const x=laneX(o.lane)-19;rounded(x,o.y,38,38,8,'#ff5364');rounded(x+7,o.y+7,24,7,4,'#ff9aa5')}
- // player
- const x=laneX(player.lane);ctx.shadowColor='#25a8ff';ctx.shadowBlur=18;rounded(x-17,player.y-20,34,40,10,'#29adff');ctx.shadowBlur=0;rounded(x-8,player.y-13,16,9,4,'#dff6ff');
+ if(!w||!h)return;ctx.clearRect(0,0,w,h);let g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0e3457');g.addColorStop(1,'#071326');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
+ ctx.strokeStyle='#285579';ctx.lineWidth=2;ctx.setLineDash([17,17]);for(let i=1;i<3;i++){ctx.beginPath();ctx.moveTo(w*i/3,0);ctx.lineTo(w*i/3,h);ctx.stroke()}ctx.setLineDash([]);
+ for(const c of tokens){ctx.beginPath();ctx.arc(laneX(c.lane),c.y,10,0,Math.PI*2);ctx.fillStyle='#ffd34e';ctx.fill();ctx.strokeStyle='#fff1a6';ctx.lineWidth=3;ctx.stroke()}
+ for(const d of drops){ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText(d.type==='magnet'?'🧲':d.type==='shield'?'🛡️':'⚡',laneX(d.lane),d.y)}
+ for(const o of obstacles){round(laneX(o.lane)-19,o.y,38,38,8,'#ff5364');round(laneX(o.lane)-12,o.y+7,24,7,4,'#ff9aa5')}
+ const skin=skins.find(s=>s.id===data.skin)||skins[0],x=laneX(player.lane);ctx.shadowColor=skin.color;ctx.shadowBlur=18;round(x-17,player.y-20,34,40,10,skin.color);ctx.shadowBlur=0;round(x-8,player.y-13,16,9,4,'#eaf8ff');
+ if(shieldActive){ctx.beginPath();ctx.arc(x,player.y,28,0,Math.PI*2);ctx.strokeStyle='#8be9ff';ctx.lineWidth=3;ctx.stroke()}
 }
-function endGame(){running=false;cancelAnimationFrame(raf);if(Math.floor(score)>best){best=Math.floor(score);localStorage.setItem('crza_best',best)}updateStats();$('overlay').classList.remove('hidden');$('overlay').innerHTML=`<div class="modal"><h1>GAME OVER</h1><p>Your score: <b>${Math.floor(score)}</b><br>Coins collected: <b>${coins}</b><br>Best score: <b>${best}</b></p><button id="again">PLAY AGAIN</button></div>`;$('again').onclick=startGame}
-function frame(t){if(!running||paused)return;let dt=Math.min((t-last)/1000,.04);last=t;score+=dt*10;speed=230+Math.min(score*1.5,250);spawn-=dt;coinSpawn-=dt;
- if(spawn<=0){obstacles.push({lane:Math.floor(Math.random()*3),y:-45});spawn=Math.max(.48,1.05-score/500)}
- if(coinSpawn<=0){tokens.push({lane:Math.floor(Math.random()*3),y:-20});coinSpawn=.7+Math.random()*.6}
- for(const o of obstacles)o.y+=speed*dt;for(const c of tokens)c.y+=speed*.82*dt;
- obstacles=obstacles.filter(o=>o.y<h+50);tokens=tokens.filter(c=>c.y<h+30);
- const px=laneX(player.lane),py=player.y;
- for(const o of obstacles){if(o.lane===player.lane&&o.y+34>py-18&&o.y<py+18){endGame();return}}
- for(let i=tokens.length-1;i>=0;i--){const c=tokens[i];if(c.lane===player.lane&&Math.abs(c.y-py)<27){coins++;tokens.splice(i,1)}}
- updateStats();draw();raf=requestAnimationFrame(frame)}
-function startGame(){reset();$('overlay').classList.add('hidden');running=true;paused=false;$('pause').textContent='Ⅱ';last=performance.now();draw();raf=requestAnimationFrame(frame)}
+function resetRun(){
+ score=0;runCoins=0;speed=230;spawn=.7;coinSpawn=.3;obstacles=[];tokens=[];drops=[];powerTime=0;
+ magnetActive=data.powerups.magnet>0;shieldActive=data.powerups.shield>0;boostActive=data.powerups.boost>0;
+ if(magnetActive)data.powerups.magnet--;if(shieldActive)data.powerups.shield--;if(boostActive)data.powerups.boost--;
+ player.lane=1;$('score').textContent='0';$('runCoins').textContent='0';
+}
+function gameOver(){
+ running=false;cancelAnimationFrame(raf);data.coins+=runCoins;if(Math.floor(score)>data.best)data.best=Math.floor(score);save();
+ $('overlay').classList.remove('hidden');$('overlay').innerHTML=`<div class="modal"><h1>RUN COMPLETE!</h1><p>Score: <b>${Math.floor(score)}</b><br>Coins collected: <b>${runCoins}</b><br>Best: <b>${data.best}</b></p><button id="again">PLAY AGAIN</button></div>`;$('again').onclick=startGame;
+}
+function frame(t){
+ if(!running||paused)return;let dt=Math.min((t-last)/1000,.04);last=t;score+=dt*10*(boostActive?1.5:1);speed=230+Math.min(score*1.35,270);spawn-=dt;coinSpawn-=dt;
+ if(spawn<=0){obstacles.push({lane:Math.floor(Math.random()*3),y:-45});spawn=Math.max(.43,1.02-score/550)}
+ if(coinSpawn<=0){tokens.push({lane:Math.floor(Math.random()*3),y:-20});coinSpawn=.55+Math.random()*.65}
+ if(Math.random()<dt*.12)drops.push({lane:Math.floor(Math.random()*3),y:-20,type:['magnet','shield','boost'][Math.floor(Math.random()*3)]});
+ obstacles.forEach(o=>o.y+=speed*dt);tokens.forEach(c=>c.y+=speed*.82*dt);drops.forEach(d=>d.y+=speed*.8*dt);
+ obstacles=obstacles.filter(o=>o.y<h+50);tokens=tokens.filter(c=>c.y<h+30);drops=drops.filter(d=>d.y<h+30);
+ for(let i=drops.length-1;i>=0;i--){let d=drops[i];if(d.lane===player.lane&&Math.abs(d.y-player.y)<27){if(d.type==='magnet')magnetActive=true;if(d.type==='shield')shieldActive=true;if(d.type==='boost')boostActive=true;drops.splice(i,1);toast('Power-up collected!')}}
+ if(magnetActive){for(let i=tokens.length-1;i>=0;i--){let c=tokens[i];if(Math.abs(c.y-player.y)<95){runCoins++;tokens.splice(i,1)}}}
+ for(let i=tokens.length-1;i>=0;i--){let c=tokens[i];if(c.lane===player.lane&&Math.abs(c.y-player.y)<26){runCoins++;tokens.splice(i,1)}}
+ for(let i=obstacles.length-1;i>=0;i--){let o=obstacles[i];if(o.lane===player.lane&&o.y+34>player.y-18&&o.y<player.y+18){if(shieldActive){shieldActive=false;obstacles.splice(i,1);toast('Shield saved you!')}else{gameOver();return}}}
+ $('score').textContent=Math.floor(score);$('runCoins').textContent=runCoins;draw();raf=requestAnimationFrame(frame)
+}
+function startGame(){resetRun();save();$('overlay').classList.add('hidden');running=true;paused=false;$('pause').textContent='Ⅱ';last=performance.now();draw();raf=requestAnimationFrame(frame)}
 function move(d){if(running&&!paused)player.lane=Math.max(0,Math.min(2,player.lane+d))}
-$('start').onclick=startGame;$('left').addEventListener('pointerdown',e=>{e.preventDefault();move(-1)});$('right').addEventListener('pointerdown',e=>{e.preventDefault();move(1)});
+$('start').onclick=startGame;$('left').onpointerdown=e=>{e.preventDefault();move(-1)};$('right').onpointerdown=e=>{e.preventDefault();move(1)};
 $('pause').onclick=()=>{if(!running)return;paused=!paused;$('pause').textContent=paused?'▶':'Ⅱ';if(!paused){last=performance.now();raf=requestAnimationFrame(frame)}};
-let sx=0;canvas.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX},{passive:true});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>25)move(dx>0?1:-1)},{passive:true});
+let sx=0;canvas.addEventListener('touchstart',e=>sx=e.changedTouches[0].clientX,{passive:true});canvas.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>24)move(dx>0?1:-1)},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key===' '&&running)$('pause').click()});
-draw();
-if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab));if(b.dataset.tab==='play')setTimeout(resize,50)});
+$('skinGrid').onclick=e=>{let id=e.target.dataset.skin;if(!id)return;let s=skins.find(x=>x.id===id);if(data.owned.includes(id)){data.skin=id;save();toast('Skin equipped!')}else if(data.coins>=s.cost){data.coins-=s.cost;data.owned.push(id);data.skin=id;save();toast('Skin unlocked!')}else toast('Not enough coins yet.')};
+$('powerGrid').onclick=e=>{let id=e.target.dataset.power;if(!id)return;let p=powers.find(x=>x.id===id);if(data.coins<p.cost){toast('Not enough coins yet.');return}data.coins-=p.cost;data.powerups[id]++;save();toast(p.name+' purchased!')};
+$('dailyBtn').onclick=()=>{let today=new Date().toISOString().slice(0,10);if(data.daily===today)return;data.daily=today;data.coins+=50;save();toast('50 coins added!')};
+$('adBtn').disabled=true;$('adBtn').onclick=()=>toast('Rewarded ads will be enabled after ad network setup.');
+$('resetBtn').onclick=()=>{if(confirm('Reset all local coins, skins and scores?')){localStorage.removeItem('crza_v2');data={...defaults,owned:['blue'],powerups:{...defaults.powerups}};save();toast('Local game data reset.')}};
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+updateUI();resize();
 })();
-</script>
-</body>
-</html>
+</script></body></html>
